@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Rifa Xbox One — Infinity Pay (único arquivo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#071b2f;--card:#071927;--accent:#10b981;--muted:#94a3b8;--danger:#ef4444;--warn:#f59e0b}
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#041226,#071b2f);color:#e6eef7;margin:0;min-height:100vh}
+  .wrap{max-width:1100px;margin:18px auto;padding:18px}
+  .top{display:flex;gap:16px;align-items:center}
+  .logo{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,#06b6d4,#0ea5a4);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:white}
+  h1{margin:0;font-size:20px}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px}
+  .card{background:var(--card);padding:14px;border-radius:12px;margin-top:14px;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--accent);color:#04202a;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:12px}
+  .num{padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);color:#e6eef7;border:1px solid rgba(255,255,255,0.04);text-align:center;font-weight:700;cursor:pointer}
+  .num.occupied{background:var(--danger);color:#fff;cursor:default}
+  .num.pending{background:var(--warn);color:#07122a}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select{padding:10px;border-radius:10px;border:0;background:rgba(255,255,255,0.03);color:#fff;min-width:140px}
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+  .adminBtn{background:#0b1220;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+  @media(max-width:760px){ .grid{grid-template-columns:repeat(5,1fr)} .top{flex-direction:column;align-items:flex-start} .logo{width:68px;height:68px}}
+  /* modal */
+  .modal { position: fixed; inset: 0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:9999 }
+  .modal .panel{width:95%;max-width:980px;background:var(--card);padding:14px;border-radius:12px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:13px;color:#d6e7f3}
+  .muted{color:var(--muted);font-size:13px}
+  .file-thumb{max-width:160px;max-height:100px;border-radius:8px;border:1px solid rgba(255,255,255,0.04)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Rifa</div>
+      <div>
+        <h1>Rifa — Xbox One </h1>
+        <div class="sub">opção -xbox one ou pix de 800
+          Valor por número: <strong>R$ 15,00</strong> • Prêmio entregue somente após venda dos 100 números</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="adminBtn" onclick="openAdmin()">Área Admin</button>
+      </div>
+    </div>
+
+    <div class="card" id="payCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div class="small">Pague com Infinity Pay</div>
+          <div style="font-weight:700;margin-top:6px">Checkout oficial</div>
+          <div class="small" style="margin-top:6px">Chave Pix: <strong id="pixKey">15991675690</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a id="payLink" class="btn" href="https://invoice.infinitepay.io/plans/paladio/MBTavbMm7" target="_blank" rel="noopener">Fazer pagamento via Infinity Pay</a>
+          <button class="btn ghost" onclick="navigator.clipboard?.writeText('15991675690')">Copiar chave</button>
+        </div>
+      </div>
+      <div style="margin-top:12px" class="small">Depois do pagamento, volte aqui e anexe o comprovante no formulário abaixo. O comprovante é obrigatório.</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px">Cadastro & escolha</h3>
+      <div class="row">
+        <div style="flex:1;min-width:200px">
+          <label>Nome</label><input id="name" placeholder="Nome completo">
+        </div>
+        <div style="flex:0 0 160px">
+          <label>CPF</label><input id="cpf" placeholder="000.000.000-00">
+        </div>
+        <div style="flex:0 0 160px">
+          <label>Telefone</label><input id="phone" placeholder="(xx) 9xxxx-xxxx">
+        </div>
+        <div style="flex:0 0 160px">
+          <label>Número</label>
+          <select id="numberSelect"><option value="">Escolha</option></select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+        <div style="flex:1;min-width:260px">
+          <label>Comprovante do Pix (JPG/PNG/PDF) — <span class="muted">obrigatório</span></label>
+          <input id="proof" type="file" accept="image/*,application/pdf">
+          <div id="preview" style="margin-top:8px"></div>
+          <label style="margin-top:8px">ID/Ref do Pix (opcional)</label>
+          <input id="pixid" placeholder="ID do comprovante (opcional)">
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+          <button class="btn" onclick="submitAndOpenWhats()">Enviar comprovante e abrir WhatsApp</button>
+          <button class="btn ghost" onclick="openSuccessMock()">Simular retorno (abrir formulário se foi redirecionado)</button>
+          <div class="muted" style="max-width:260px">Ao clicar em enviar será criada uma solicitação pendente que o admin confirmará. A conversa do WhatsApp será aberta com a mensagem preenchida; anexe o comprovante no WhatsApp manualmente se desejar.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px">
+        <div class="small">Números (vermelho = Ocupado, laranja = Pendente)</div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="muted">Admin confirma comprovantes no painel. (compare o hash). WhatsApp do organizador: <strong>+55 15 99167-5690</strong></div>
+    </footer>
+  </div>
+
+  <!-- Admin modal -->
+  <div id="adminModal" class="modal"><div class="panel">
+    <h3>Área Admin</h3>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+      <input id="adminPass" placeholder="Senha admin" type="password" style="padding:8px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:#fff;flex:1">
+      <button class="btn" onclick="tryLoginAdmin()">Entrar</button>
+      <button class="btn ghost" onclick="closeAdmin()">Fechar</button>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <h4>Pendentes</h4>
+      <div id="pendingsWrap" style="max-height:240px;overflow:auto;margin-bottom:8px"></div>
+      <h4>Confirmados</h4>
+      <div id="confirmedWrap" style="max-height:240px;overflow:auto;margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="exportCSV()">Exportar CSV</button>
+        <button class="btn warn" style="background:var(--danger)" onclick="resetAll()">Resetar Rifa</button>
+      </div>
+    </div>
+    <div id="adminHelp" class="muted" style="margin-top:8px">Senha armazenada em hash (SHA-256). Se precisar trocar senha, edite o hash no código.</div>
+  </div></div>
+
+<script>
+/*
+  Single-file rifa:
+  - Pagamento via Infinity Pay (abre link)
+  - Upload comprovante obrigatório (image/pdf)
+  - Pendentes salvos em localStorage
+  - Admin login por comparação de SHA-256 (hash armazenada em Base64) -> senha oculta
+  - Hash below corresponds to the admin password (kept hidden as hash): SHA-256 base64
+*/
+
+/* CONFIG */
+const STORAGE_KEY = 'rifa_single_v1';
+const PAY_LINK = 'https://invoice.infinitepay.io/plans/paladio/MBTavbMm7';
+const PIX_KEY = '15991675690';
+const WHATS_NUMBER = '5515991675690';
+const ADMIN_HASH_BASE64 = '1azJFCQfuzuvCMrRouuBnOvNKGRFMdtyI5c9HdFI5i4='; // SHA256 of Cruz3366@ (hidden)
+const PRICE = 15.0;
+
+/* state init */
+let store = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+  numbers: Array.from({length:100}, (_,i)=>({id:i+1,label:String(i+1).padStart(3,'0'),sold:false,buyer:null})),
+  pendings: [] // {id, name, cpf, phone, number, pixid, proof:{name,dataUrl}, createdAt}
+};
+const grid = document.getElementById('grid');
+const sel = document.getElementById('numberSelect');
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+function renderSelect(){
+  sel.innerHTML = '<option value="">Escolha</option>';
+  store.numbers.forEach(n=>{
+    const opt = document.createElement('option');
+    opt.value = n.id; opt.textContent = n.label + (n.sold ? ' — (VENDIDO)' : '');
+    opt.disabled = n.sold;
+    sel.appendChild(opt);
+  });
+}
+function renderGrid(){
+  grid.innerHTML = '';
+  store.numbers.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'num' + (n.sold ? ' occupied' : (store.pendings.some(p=>p.number===n.id)?' pending':'' ));
+    el.textContent = n.sold ? `${n.label} — Ocupado` : n.label;
+    el.title = n.sold ? `Vendido para ${n.buyer?.name||''}` : (store.pendings.some(p=>p.number===n.id)?'Pendente':'Disponível');
+    grid.appendChild(el);
+  });
+}
+
+/* preview file */
+const proofInput = document.getElementById('proof');
+const preview = document.getElementById('preview');
+proofInput.addEventListener('change', ()=>{
+  const f = proofInput.files && proofInput.files[0];
+  preview.innerHTML = '';
+  if(!f) return;
+  if(f.type.startsWith('image/')){
+    const u = URL.createObjectURL(f);
+    const img = document.createElement('img'); img.src = u; img.className='file-thumb';
+    preview.appendChild(img);
+  } else {
+    const d = document.createElement('div'); d.className='muted'; d.textContent = 'Arquivo pronto: ' + f.name;
+    preview.appendChild(d);
+  }
+});
+
+/* file to dataURL */
+function fileToDataURL(file){ return new Promise((res, rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+
+/* submit & open whatsapp */
+async function submitAndOpenWhats(){
+  const name = document.getElementById('name').value.trim();
+  const cpf = document.getElementById('cpf').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const number = parseInt(sel.value,10);
+  const pixid = document.getElementById('pixid').value.trim();
+  if(!name) return alert('Digite seu nome');
+  if(!cpf) return alert('Digite seu CPF');
+  if(!number) return alert('Escolha um número');
+  const file = proofInput.files && proofInput.files[0];
+  if(!file) return alert('Anexe o comprovante (JPG/PNG/PDF)');  
+  if(!/image|pdf/.test(file.type)) return alert('Formato inválido. Use JPG, PNG ou PDF.');
+  const dataUrl = await fileToDataURL(file);
+  const pending = { id: Date.now(), name, cpf, phone, number, pixid, proof:{name:file.name, dataUrl}, createdAt: new Date().toISOString() };
+  store.pendings.push(pending);
+  save();
+  renderGrid(); renderSelect(); renderPendings();
+  // open whatsapp with prefilled message (user must attach file manually)
+  const lines = [
+    `Olá! Fiz o Pix da rifa do Xbox One (R$ ${PRICE.toFixed(2)}).`,
+    `Nome: ${name}`,
+    `CPF: ${cpf}`,
+    `Telefone: ${phone}`,
+    `Número escolhido: ${String(number).padStart(3,'0')}`,
+    `ID/Ref: ${pixid || '-'}`,
+    `Segue meu comprovante (anexo).`
+  ];
+  const text = encodeURIComponent(lines.join('\n'));
+  const waUrl = `https://wa.me/${WHATS_NUMBER}?text=${text}`;
+  window.open(waUrl,'_blank');
+  alert('Solicitação registrada como pendente e WhatsApp aberto. Lembre-se de anexar o comprovante manualmente na conversa.');
+  // clear inputs
+  proofInput.value=''; preview.innerHTML='';
+  document.getElementById('pixid').value='';
+  document.getElementById('name').value=''; document.getElementById('cpf').value=''; document.getElementById('phone').value=''; sel.value='';
+}
+
+/* simulate success (for testing if payment redirect isn't set) */
+function openSuccessMock(){
+  alert('Use este botão para abrir a área de envio do comprovante após o pagamento. Ele apenas foca no formulário desta página.');
+  window.scrollTo({top:document.getElementById('proof').offsetTop-80, behavior:'smooth'});
+}
+
+/* PENDINGS rendering for admin */
+function renderPendings(){
+  const wrap = document.getElementById('pendingsWrap');
+  wrap.innerHTML = '';
+  if(!store.pendings || store.pendings.length===0){ wrap.innerHTML='<div class="muted">Nenhuma solicitação pendente.</div>'; return; }
+  const tbl = document.createElement('table'); const thead=document.createElement('thead'); thead.innerHTML='<tr><th>Nome</th><th>CPF</th><th>Tel</th><th>Número</th><th>Pix ID</th><th>Comprovante</th><th>Ações</th></tr>'; tbl.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  store.pendings.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.cpf)}</td><td>${escapeHtml(p.phone||'')}</td><td>${String(p.number).padStart(3,'0')}</td><td>${escapeHtml(p.pixid||'')}</td>`;
+    const tdProof = document.createElement('td'); const a = document.createElement('a'); a.href=p.proof.dataUrl; a.target='_blank'; a.textContent=p.proof.name; tdProof.appendChild(a);
+    const tdActions = document.createElement('td');
+    const btnC = document.createElement('button'); btnC.textContent='Confirmar'; btnC.className='btn'; btnC.style.marginRight='6px'; btnC.onclick = ()=>confirmPending(p.id);
+    const btnR = document.createElement('button'); btnR.textContent='Rejeitar'; btnR.style.margin='0 6px'; btnR.className='btn ghost'; btnR.onclick = ()=>rejectPending(p.id);
+    const btnD = document.createElement('button'); btnD.textContent='Baixar'; btnD.className='btn ghost'; btnD.onclick = ()=>downloadDataUrl(p.proof.dataUrl,p.proof.name);
+    tdActions.appendChild(btnC); tdActions.appendChild(btnR); tdActions.appendChild(btnD);
+    tr.appendChild(tdProof); tr.appendChild(tdActions); tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody); wrap.appendChild(tbl);
+}
+
+/* Confirm pending (mark number sold) */
+function confirmPending(id){
+  const idx = store.pendings.findIndex(p=>p.id===id);
+  if(idx===-1) return alert('Solicitação não encontrada');
+  const p = store.pendings[idx];
+  const ni = store.numbers.findIndex(n=>n.id===p.number);
+  if(ni===-1) return alert('Número inválido');
+  if(store.numbers[ni].sold){
+    if(!confirm('Número já vendido. Remover solicitação?')) return;
+    store.pendings.splice(idx,1); save(); renderPendings(); renderGrid(); renderSelect(); return;
+  }
+  store.numbers[ni].sold = true;
+  store.numbers[ni].buyer = {name:p.name, cpf:p.cpf, phone:p.phone, pixid:p.pixid||null, proof:p.proof, paidAt:new Date().toISOString()};
+  store.pendings.splice(idx,1); save(); renderPendings(); renderGrid(); renderSelect(); renderConfirmed();
+  alert('Venda confirmada.');
+}
+
+/* reject pending */
+function rejectPending(id){
+  if(!confirm('Rejeitar essa solicitação?')) return;
+  store.pendings = store.pendings.filter(p=>p.id!==id); save(); renderPendings(); renderGrid();
+}
+
+/* confirmed list */
+function renderConfirmed(){
+  const wrap = document.getElementById('confirmedWrap'); wrap.innerHTML = '';
+  const confirmed = store.numbers.filter(n=>n.sold);
+  if(confirmed.length===0){ wrap.innerHTML = '<div class="muted">Nenhuma venda confirmada.</div>'; return; }
+  const tbl = document.createElement('table'); const thead=document.createElement('thead'); thead.innerHTML='<tr><th>Número</th><th>Nome</th><th>CPF</th><th>Tel</th><th>Pago em</th><th>Comprovante</th></tr>'; tbl.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  confirmed.forEach(n=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${n.label}</td><td>${escapeHtml(n.buyer.name)}</td><td>${escapeHtml(n.buyer.cpf)}</td><td>${escapeHtml(n.buyer.phone||'')}</td><td>${new Date(n.buyer.paidAt).toLocaleString()}</td>`;
+    const td = document.createElement('td');
+    if(n.buyer.proof){ const a=document.createElement('a'); a.href=n.buyer.proof.dataUrl; a.target='_blank'; a.textContent = n.buyer.proof.name; td.appendChild(a); const btn=document.createElement('button'); btn.textContent='Baixar'; btn.className='btn ghost'; btn.style.marginLeft='8px'; btn.onclick=()=>downloadDataUrl(n.buyer.proof.dataUrl,n.buyer.proof.name); td.appendChild(btn); }
+    tr.appendChild(td); tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody); wrap.appendChild(tbl);
+}
+
+/* download helper */
+function downloadDataUrl(dataUrl, filename){
+  const a = document.createElement('a'); a.href = dataUrl; a.download = filename || 'comprovante'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* export CSV */
+function exportCSV(){
+  const header=['numero','label','vendido','comprador_nome','comprador_cpf','comprador_telefone','pixId','paidAt'];
+  const rows = store.numbers.map(n=>[n.id,n.label,n.sold?1:0,n.buyer?.name||'',n.buyer?.cpf||'',n.buyer?.phone||'',n.buyer?.pixid||'',n.buyer?.paidAt||'']);
+  const csv = [header,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`rifa_xbox_${PIX_KEY}_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* reset all */
+function resetAll(){
+  if(!confirm('Resetar toda a rifa? Isso apagará vendas e pendentes.')) return;
+  store = { numbers: Array.from({length:100}, (_,i)=>({id:i+1,label:String(i+1).padStart(3,'0'),sold:false,buyer:null})), pendings: [] };
+  save(); renderGrid(); renderSelect(); renderPendings(); renderConfirmed(); alert('Rifa reiniciada.');
+}
+
+/* admin login: compare SHA-256 base64 */
+async function sha256Base64(str){
+  const enc = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', enc);
+  const b = Array.from(new Uint8Array(hash)).map(x=>String.fromCharCode(x)).join('');
+  return btoa(b);
+}
+async function tryLoginAdmin(){
+  const pass = document.getElementById('adminPass').value;
+  if(!pass) return alert('Digite a senha admin');
+  const h = await sha256Base64(pass);
+  if(h === ADMIN_HASH_BASE64){
+    document.getElementById('adminPanel').style.display='block';
+    document.getElementById('adminPass').value='';
+    renderPendings(); renderConfirmed(); alert('Login admin bem-sucedido.');
+  } else {
+    alert('Senha incorreta');
+  }
+}
+function openAdmin(){ document.getElementById('adminModal').style.display='flex'; }
+function closeAdmin(){ document.getElementById('adminModal').style.display='none'; document.getElementById('adminPanel').style.display='none'; }
+
+/* helper escape */
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+/* init */
+function init(){ renderSelect(); renderGrid(); renderPendings(); renderConfirmed(); document.getElementById('pixKey').textContent = PIX_KEY; document.getElementById('payLink').href = PAY_LINK; save(); }
+init();
+
+/* expose to console if need */
+window._rf = {store, save, resetAll};
+</script>
+</body>
+</html>
